@@ -1,0 +1,18 @@
+# Datasets and model outputs are never committed. The pharmacokinetic data are
+# not redistributable, and prediction files contain the source structures.
+data/
+outputs/
+checkpoints/
+logs/
+analysis/
+*.csv
+*.parquet
+*.xlsx
+*.pt
+*.ckpt
+*.db
+
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+wandb/

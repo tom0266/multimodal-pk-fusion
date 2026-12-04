@@ -1,0 +1,22 @@
+name: pk-multimodal
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - chemprop==2.2.1
+      - torch==2.9.1
+      - lightning==2.6.0
+      - optuna==4.8.0
+      - rdkit==2026.3.1
+      - xgboost==3.2.0
+      - scikit-learn==1.8.0
+      - numpy==2.2.6
+      - pandas==2.3.3
+      - openpyxl==3.1.5       # pandas read_excel engine (build_internal.py)
+      - pyarrow==17.0.0       # pandas read_parquet engine (Mol-Desc corpus)
+      - scipy==1.17.1
+      - fastprop==1.2.2
+      - descriptastorus==2.8.0
+      - wandb==0.24.2

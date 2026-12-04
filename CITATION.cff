@@ -1,0 +1,50 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the accompanying article."
+title: "Multimodal Pre-training and Attention Fusion for in vivo Pharmacokinetic Prediction"
+abstract: >-
+  Code for pre-training six single-modality molecular encoders, fusing them by
+  attention, and fine-tuning the fused representation on nine in vivo
+  pharmacokinetic endpoints in rat and mouse.
+type: software
+license: MIT
+version: 1.0.0
+date-released: "2026-12-07"
+repository-code: "https://github.com/tom0266/multimodal-pk-fusion"
+authors:
+  - given-names: Subin
+    family-names: Lee
+    orcid: "https://orcid.org/0009-0000-9086-3026"
+    affiliation: "School of Systems Biomedical Science, Soongsil University, Seoul, Republic of Korea"
+  - given-names: Woo Dae
+    family-names: Jang
+    affiliation: "College of Pharmacy, Korea University, Sejong, Republic of Korea"
+  - given-names: Yumi
+    family-names: Noh
+    affiliation: "College of Pharmacy, Korea University, Sejong, Republic of Korea"
+  - given-names: Jin Sook
+    family-names: Song
+    affiliation: "Drug Discovery & Therapeutics Division, Korea Research Institute of Chemical Technology, Daejeon, Republic of Korea"
+  - given-names: Sunjoo
+    family-names: Ahn
+    affiliation: "Drug Discovery & Therapeutics Division, Korea Research Institute of Chemical Technology, Daejeon, Republic of Korea"
+  - given-names: Byung Ho
+    family-names: Lee
+    affiliation: "Drug Discovery & Therapeutics Division, Korea Research Institute of Chemical Technology, Daejeon, Republic of Korea"
+  - given-names: Jidon
+    family-names: Jang
+    affiliation: "Drug Discovery & Therapeutics Division, Korea Research Institute of Chemical Technology, Daejeon, Republic of Korea"
+  - given-names: Jeong Hyun
+    family-names: Lee
+    affiliation: "Drug Discovery & Therapeutics Division, Korea Research Institute of Chemical Technology, Daejeon, Republic of Korea"
+  - given-names: Kwang-Seok
+    family-names: Oh
+    affiliation: "Drug Discovery & Therapeutics Division, Korea Research Institute of Chemical Technology, Daejeon, Republic of Korea"
+  - given-names: Jae Yong
+    family-names: Ryu
+    affiliation: "School of Systems Biomedical Science, Soongsil University, Seoul, Republic of Korea"
+keywords:
+  - pharmacokinetics
+  - multimodal learning
+  - attention fusion
+  - molecular property prediction
+  - message-passing neural network
