@@ -1,0 +1,38 @@
+{
+  "admet": {
+    "encoder_path": "checkpoints/single_admet-pred/encoder.pt",
+    "data_path":    "data/admet.csv",
+    "smiles_col":   "smiles",
+    "loss_type":    "mse"
+  },
+  "cell": {
+    "encoder_path": "checkpoints/single_cellpaint/encoder.pt",
+    "data_path":    "data/cellpaint.csv",
+    "smiles_col":   "smiles",
+    "loss_type":    "mse"
+  },
+  "lincs": {
+    "encoder_path": "checkpoints/single_geneexpr/encoder.pt",
+    "data_path":    "data/geneexpr.csv",
+    "smiles_col":   "canonical_smiles",
+    "loss_type":    "mse"
+  },
+  "pcba": {
+    "encoder_path": "checkpoints/single_bioassay/encoder.pt",
+    "data_path":    "data/bioassay.csv",
+    "smiles_col":   "smiles",
+    "loss_type":    "bce"
+  },
+  "descriptor": {
+    "encoder_path": "checkpoints/single_mol-desc/encoder.pt",
+    "data_path":    "data/descriptors.csv",
+    "smiles_col":   "SMILES",
+    "loss_type":    "mse"
+  },
+  "pcqm4m": {
+    "encoder_path": "checkpoints/single_quantchem/encoder.pt",
+    "data_path":    "data/quantchem.csv",
+    "smiles_col":   "smiles",
+    "loss_type":    "mse"
+  }
+}

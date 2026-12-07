@@ -8,6 +8,7 @@ single split with priority test > val > train.
 Output: data/internal/{test.csv, seed_{1,2,3}/{train,val}.csv,
         cv5_folds/fold_{0..4}/{train,val}.csv}
 """
+import argparse
 import sys
 from pathlib import Path
 import numpy as np
@@ -17,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from transforms import (TARGETS, transform_value, standardize_smiles, build_wide,
                     apply_mw_filter, select_one_species)
 
+# Defaults; override on the command line.
 XLSX = Path("data/raw/In-vivo-PK.xlsx")          # restricted source workbook
 OLD = Path("data/legacy_split")                  # previous split, reused for fold assignment
 OUT = Path("data/internal")
@@ -30,6 +32,17 @@ MAP = [("iv", "AUC (ug.h/mL)", "AUC_iv"), ("po", "AUC (ug.h/mL)", "AUC_po"),
 
 
 def main():
+    global XLSX, OLD, OUT
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--raw", type=Path, default=XLSX,
+                        help="source workbook (restricted)")
+    parser.add_argument("--legacy_split", type=Path, default=OLD,
+                        help="split of the previous release, inherited rather than redrawn")
+    parser.add_argument("--outdir", type=Path, default=OUT,
+                        help="where the built splits are written")
+    args = parser.parse_args()
+    XLSX, OLD, OUT = args.raw, args.legacy_split, args.outdir
+
     log = []
     def P(s):
         print(s); log.append(str(s))

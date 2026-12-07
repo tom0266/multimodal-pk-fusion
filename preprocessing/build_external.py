@@ -7,6 +7,7 @@ aborts the run rather than being silently miscomputed.
 
 Output: data/external/external.csv
 """
+import argparse
 import re
 import sys
 import glob
@@ -22,8 +23,9 @@ sys.path.insert(0, str(Path(__file__).parent))
 from transforms import (TARGETS, transform_value, standardize_smiles, build_wide,
                     apply_mw_filter, select_one_species)
 
+# Defaults; override on the command line.
 RAW = Path("data/raw/external")           # bibliographic export, not redistributable
-INT = Path("data/internal")
+INT = Path("data/internal")               # internal set, for the Tanimoto comparison
 OUT = Path("data/external")
 
 # filename prefix -> (target, expected unit)
@@ -67,6 +69,17 @@ def endpoint_filter(df, tgt):
 
 
 def main():
+    global RAW, INT, OUT
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--raw", type=Path, default=RAW,
+                        help="bibliographic export directory (not redistributable)")
+    parser.add_argument("--internal", type=Path, default=INT,
+                        help="internal set, used for the Tanimoto comparison")
+    parser.add_argument("--outdir", type=Path, default=OUT,
+                        help="where the built external set is written")
+    args = parser.parse_args()
+    RAW, INT, OUT = args.raw, args.internal, args.outdir
+
     log = []
     def P(s):
         print(s); log.append(str(s))

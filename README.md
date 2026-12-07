@@ -55,7 +55,8 @@ the consolidated table directly.
 
 ### Expected layout
 
-Scripts read from `data/` and write to `outputs/`; neither is tracked.
+By default the scripts read from `data/` and write to `outputs/`; neither
+directory is tracked, and both paths are options rather than fixed.
 
 ```
 data/
@@ -89,25 +90,35 @@ Pre-training corpora are a SMILES column followed by the target block of that
 modality; missing entries stay as `NaN` and are handled during scaling.
 
 The SMILES column name and the file format differ per corpus, because each was
-built from a different public source.
+built from a different public source. `fusion/modalities.json` records, for each
+modality, where its table is, which column holds the SMILES, and which
+reconstruction loss it uses:
 
-The pre-training scripts mostly take whichever column comes first, but
-`fusion/fusion_pretrain.py` joins the corpora on a named column, so a corpus
-has to carry the name below or the merge raises a `KeyError`. Name the SMILES
-column as shown and both stages read it.
+```json
+"admet": {
+  "encoder_path": "checkpoints/single_admet-pred/encoder.pt",
+  "data_path":    "data/admet.csv",
+  "smiles_col":   "smiles",
+  "loss_type":    "mse"
+}
+```
 
-| Modality | Path | SMILES column |
-|---|---|---|
-| ADMET-Pred | `data/admet.csv` | `smiles` |
-| Mol-Desc | `data/descriptors.parquet` (pre-training), `data/descriptors.csv` (fusion) | `SMILES` |
-| BioAssay | `data/bioassay.csv` | `smiles` |
-| CellPaint | `data/cellpaint.csv` | `smiles` |
-| GeneExpr | `data/geneexpr.csv` | `canonical_smiles` |
-| QuantChem | `data/quantchem.csv` | `smiles` |
+Edit that file to point the pipeline at your own corpora and checkpoints, or
+pass a different one with `--modality_config`. The pre-training scripts take
+`--data_path` and read the SMILES from column 0 by position, so put that column
+first.
 
-Put the SMILES column first as well: `pretrain_bioassay.py`,
-`pretrain_cellpaint.py`, `pretrain_geneexpr.py` and `pretrain_quantchem.py`
-read column 0 by position and treat every other column as a target.
+The keys in that file are the identifiers written into `encoder_config.json`,
+so they are fixed:
+
+| Modality | Key |
+|---|---|
+| ADMET-Pred | `admet` |
+| Mol-Desc | `descriptor` |
+| BioAssay | `pcba` |
+| CellPaint | `cell` |
+| GeneExpr | `lincs` |
+| QuantChem | `pcqm4m` |
 
 ## Pipeline
 
@@ -167,9 +178,9 @@ outputs/fusion/admet_descriptor_attention/<timestamp>/
 `encoder_config.json` records the architecture and modality order that
 `finetuning/encoder_loader.py` reads. Keep the two together.
 
-Registry keys (`admet`, `descriptor`, `pcba`, `cell`, `lincs`, `pcqm4m`) are the
-identifiers written into `encoder_config.json`; the mapping to the modality names
-above is given in `fusion/fusion_pretrain.py`, just above the registry.
+The modality keys listed under Data above are what `encoder_config.json` records,
+which is why `fusion/modalities.json` keeps them fixed while everything else in
+that file is yours to change.
 
 **Modality coverage.** The fusion stage joins the modality tables on their raw
 SMILES column. The published results fuse `admet` and `descriptor`, which --
@@ -245,8 +256,8 @@ Pre-training and fusion encoders are not deposited. Every corpus behind them is
 public (see Data above), so they can be rebuilt from this repository — that
 costs GPU time rather than access.
 
-`fusion/fusion_pretrain.py` loads the single-modality encoders from fixed paths,
-so place the ones you train as follows:
+`fusion/modalities.json` also says where each single-modality encoder is; its
+defaults expect this layout:
 
 ```
 checkpoints/
@@ -259,7 +270,8 @@ checkpoints/
 ```
 
 An encoder you trained yourself lands in `outputs/<modality>/<timestamp>/`;
-copy or link it into the layout above before running fusion.
+either copy or link it into the layout above, or set `encoder_path` to where it
+already is.
 
 ## Repository layout
 

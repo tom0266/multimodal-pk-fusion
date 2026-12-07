@@ -235,48 +235,15 @@ def load_fusion_encoder(config: dict, state_dict: dict):
 D_H   = 2048
 DEPTH = 6
 
-# Registry keys are the identifiers written into encoder_config.json, so they are
-# kept as-is for checkpoint compatibility. Manuscript names:
+# Data paths, SMILES column names and loss types live in modalities.json beside
+# this file. Edit it, or pass --modality_config, to point the pipeline at your
+# own corpora and checkpoints. Registry keys are the identifiers written into
+# encoder_config.json, so they are kept as-is for checkpoint compatibility.
+# Manuscript names:
 #   admet = ADMET-Pred · descriptor = Mol-Desc · pcba = BioAssay
 #   cell = CellPaint · lincs = GeneExpr · pcqm4m = QuantChem
-MODALITY_REGISTRY = {
-    "admet": {
-        "encoder_path": "checkpoints/single_admet-pred/encoder.pt",
-        "data_path":    "data/admet.csv",
-        "smiles_col":   "smiles",
-        "loss_type":    "mse",
-    },
-    "cell": {
-        "encoder_path": "checkpoints/single_cellpaint/encoder.pt",
-        "data_path":    "data/cellpaint.csv",
-        "smiles_col":   "smiles",
-        "loss_type":    "mse",
-    },
-    "lincs": {
-        "encoder_path": "checkpoints/single_geneexpr/encoder.pt",
-        "data_path":    "data/geneexpr.csv",
-        "smiles_col":   "canonical_smiles",
-        "loss_type":    "mse",
-    },
-    "pcba": {
-        "encoder_path": "checkpoints/single_bioassay/encoder.pt",
-        "data_path":    "data/bioassay.csv",
-        "smiles_col":   "smiles",
-        "loss_type":    "bce",
-    },
-    "descriptor": {
-        "encoder_path": "checkpoints/single_mol-desc/encoder.pt",
-        "data_path":    "data/descriptors.csv",
-        "smiles_col":   "SMILES",
-        "loss_type":    "mse",
-    },
-    "pcqm4m": {
-        "encoder_path": "checkpoints/single_quantchem/encoder.pt",
-        "data_path":    "data/quantchem.csv",
-        "smiles_col":   "smiles",
-        "loss_type":    "mse",
-    },
-}
+DEFAULT_MODALITY_CONFIG = Path(__file__).resolve().parent / "modalities.json"
+MODALITY_REGISTRY = json.loads(DEFAULT_MODALITY_CONFIG.read_text())
 
 
 def load_single_encoder(name: str) -> nn.Module:
@@ -638,6 +605,8 @@ class FusionV3Model(pl.LightningModule):
 
 def main():
     parser = argparse.ArgumentParser(description="Multi-modal fusion pre-training over frozen encoders")
+    parser.add_argument("--modality_config", type=str, default=str(DEFAULT_MODALITY_CONFIG),
+                        help="JSON mapping each modality to its data path, SMILES column and loss type")
     parser.add_argument("--modalities",      type=str, required=True,
                         help="Comma-separated modalities, e.g. admet,descriptor,pcba")
     parser.add_argument("--output_dir",      type=str,
@@ -666,6 +635,9 @@ def main():
     parser.add_argument("--swa_start_pct",   type=float, default=0.7,
                         help="Fraction of training after which SWA starts")
     args = parser.parse_args()
+
+    MODALITY_REGISTRY.clear()
+    MODALITY_REGISTRY.update(json.loads(Path(args.modality_config).read_text()))
 
     pl.seed_everything(42, workers=True)
 
