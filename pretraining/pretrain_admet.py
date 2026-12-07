@@ -155,9 +155,10 @@ if __name__ == "__main__":
     print(f">> Loading data from {data_path}...")
     df = pd.read_csv(data_path)
     
-    # The "smiles" column holds the structures, the rest are features
-    smiles = df['smiles'].astype(str).tolist()
-    features = df.drop(columns=['smiles']).values.astype(np.float32)
+    # Column 0 holds the structures, the rest are features
+    first_col = df.columns[0]
+    smiles = df[first_col].astype(str).tolist()
+    features = df.drop(columns=[first_col]).values.astype(np.float32)
     
     print(f">> Loaded {len(smiles)} molecules. Shape: {features.shape}")
 

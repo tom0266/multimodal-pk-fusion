@@ -158,10 +158,12 @@ if __name__ == "__main__":
     pl.seed_everything(42)
 
     # 1. Load data
-    print(f">> Loading PCBA Mordred descriptors from {data_path}...")
-    df = pd.read_parquet(data_path)
-    smiles = df['SMILES'].tolist()
-    features = df.drop(columns=['SMILES']).values.astype(np.float32)
+    print(f">> Loading Mordred descriptors from {data_path}...")
+    df = (pd.read_parquet(data_path) if str(data_path).endswith(".parquet")
+          else pd.read_csv(data_path))
+    first_col = df.columns[0]
+    smiles = df[first_col].astype(str).tolist()
+    features = df.drop(columns=[first_col]).values.astype(np.float32)
     # Missing values pass through to standard_scale instead of being zeroed here
     print(f">> Loaded {len(smiles)} molecules. Descriptors: {features.shape[1]}")
 

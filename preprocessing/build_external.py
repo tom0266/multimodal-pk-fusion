@@ -179,9 +179,7 @@ def main():
         inside = "yes" if (v.min() >= iv.min() - 1e-9 and v.max() <= iv.max() + 1e-9) else "partly outside"
         P(f"    {t:9s} {len(v):>6d} {v.min():>8.3f} {v.median():>8.3f} {v.max():>8.3f}  {inside:>17s}")
 
-    log_dir = OUT.parent.parent / "logs"
-    log_dir.mkdir(parents=True, exist_ok=True)
-    (log_dir / "build_external.log").write_text("\n".join(log), encoding="utf-8")
+    (OUT / "build_external.log").write_text("\n".join(log), encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -153,9 +153,7 @@ def main():
     for t in TARGETS:
         v = out[t].dropna()
         P(f"    {t:9s} {len(v):>6d} {v.min():>8.3f} {v.median():>8.3f} {v.max():>8.3f}")
-    log_dir = OUT.parent.parent / "logs"
-    log_dir.mkdir(parents=True, exist_ok=True)
-    (log_dir / "build_internal.log").write_text("\n".join(log), encoding="utf-8")
+    (OUT / "build_internal.log").write_text("\n".join(log), encoding="utf-8")
 
 
 if __name__ == "__main__":

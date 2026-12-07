@@ -26,12 +26,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "fusion"))
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--ckpt_dir", required=True)
-ap.add_argument("--test", required=True)
+ap.add_argument("--data", required=True,
+                help="CSV with a SMILES column; measured endpoints are not needed")
 ap.add_argument("--out", required=True)
 ap.add_argument("--gpu", type=int, default=0, help="CUDA device index; -1 runs on CPU")
 ap.add_argument("--seeds", type=int, nargs="+", default=[1, 2, 3])
 ap.add_argument("--modalities", nargs="+", default=None,
-                help="Modality names in encoder order. Defaults to the three-modality set.")
+                help="Modality names in encoder order. Defaults to the adopted two-modality set.")
 args = ap.parse_args()
 os.environ["CUDA_VISIBLE_DEVICES"] = str(args.gpu)
 
@@ -44,7 +45,7 @@ from lightning.pytorch import Trainer                    # noqa: E402
 # with a different number of encoders (the leave-one-out arms, for example) pass
 # --modalities; a mismatch between the name count and the encoder count stops the
 # run rather than silently truncating.
-MODALITY_ORDER = args.modalities or ["ADMET-Pred", "Mol-Desc", "BioAssay"]
+MODALITY_ORDER = args.modalities or ["ADMET-Pred", "Mol-Desc"]
 TARGETS = ["AUC_iv", "AUC_po", "Cmax_iv", "Cmax_po", "CL", "Vss",
            "t12_iv", "t12_po", "F"]
 
@@ -60,13 +61,18 @@ def _patched(self, H_list):
 
 AttentionFusion.forward = _patched
 
-df = pd.read_csv(args.test)
-y = df[TARGETS].values.astype(float)
+df = pd.read_csv(args.data)
+# The targets play no part in attention extraction; a NaN block stands in when
+# the input carries no measured endpoints.
+if all(t in df.columns for t in TARGETS):
+    y = df[TARGETS].values.astype(float)
+else:
+    y = np.full((len(df), len(TARGETS)), np.nan)
 ds = MoleculeDataset(
     [MoleculeDatapoint.from_smi(s, y=y[i]) for i, s in enumerate(df["SMILES"])],
     SimpleMoleculeMolGraphFeaturizer())
 loader = build_dataloader(ds, num_workers=0, batch_size=64, shuffle=False)
-print(f"Test set: {len(df):,} molecules")
+print(f"Input: {len(df):,} molecules")
 
 per_seed = []
 for seed in args.seeds:
@@ -92,7 +98,8 @@ wm = np.mean(per_seed, axis=0)
 if wm.shape[1] != len(MODALITY_ORDER):
     sys.exit(f"Encoder count is {wm.shape[1]} but {len(MODALITY_ORDER)} names were given "
              f"({MODALITY_ORDER}). Pass --modalities to match.")
-out = df[["SMILES", "species"]].copy()
+cols = ["SMILES"] + [c for c in ("species",) if c in df.columns]
+out = df[cols].copy()
 if "ID" in df.columns:
     out.insert(0, "ID", df["ID"])
 for i, n in enumerate(MODALITY_ORDER):
